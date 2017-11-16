@@ -1,3 +1,3 @@
-#Welcome to Ex Machinis!
+# Welcome to Ex Machinis!
 
 This wiki is used to organize the project.
