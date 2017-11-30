@@ -1,0 +1,1 @@
+Ex Machinis is a real-time multiple player space simulation in which players build and manage inter-planetary industries.  The game takes place in real-time, requiring players to manage their fleets of autonomous spacecraft with code.
