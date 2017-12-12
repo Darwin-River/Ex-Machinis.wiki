@@ -1,0 +1,1 @@
+Use this page to describe the email server architecture that is being used for the game.
