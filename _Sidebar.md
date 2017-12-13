@@ -1,6 +1,6 @@
 * [[Game Play|GamePlay]]
 * [[Spacecraft]]
-* [[Command and Control|Control]]
+* [[Command and Control|Command-and-Control]]
 * [[Spaceflight]]
 * [[Trade]]
 * [[Resource Extraction|ResourceExtraction]]
