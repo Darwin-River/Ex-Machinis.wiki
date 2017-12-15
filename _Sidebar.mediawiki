@@ -1,6 +1,5 @@
 * [[IOHE|The International Organization for Human Expansion]]
 ** [[OPA|Office of Public Affairs]]
-** [[DE|Department of Education]]
 ** [[DT|Department of Technology]]
 ** [[OCR|Office of Communications and Robotics]]
 ** [[DC|Department of Commerce]]
