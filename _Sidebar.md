@@ -1,7 +1,0 @@
-* [[Game Play|GamePlay]]
-* [[Office of Public Relations|OPR]]
-* [[Department of Education|DE]]
-* [[Department of Technology|DT]]
-* [[Office of Communications and Robotics|OCR]]
-* [[Department of Commerce|DC]]
-* [[Bureau of Natural Resources|BNR]]
