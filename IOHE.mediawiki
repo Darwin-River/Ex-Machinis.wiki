@@ -1,3 +1,19 @@
 = The International Organization for Human Expansion =
 
 The International Organization for Human Expansion (IOHE) was created in 1948 in response to perceived threats to mankind that materialized in the wake of the second world war.  Funded by contributing nations, the IOHE's mandate has been to develop the technologies and infrastructures necessary to accelerate human expansion into the solar system, thereby protecting the human race from a global scale extinction event.
+
+The IOHE is organized into multiple offices, directorates, and bureaus, which support key aspects of its mission.  These components are as follows:
+
+* [[OPA|The Office of Public Affairs]] is responsible to communicating the IOHE's mission to the general population and recruiting enterprising individuals to participate in the Ex Machinis initiative.
+
+* [[DT|The Department of Technology]] oversees the development and use of technologies which enable the exploration, exploitation, and colonization of space.
+
+* [[OC|The Office of Communications]] manages the networks and protocols responsible for communicating with the IOHE-supported facilities and spacecraft scattered across the solar system.
+
+* [[BAA|The Bureau of Autonomous Agents]] develops, maintains, and validates the software protocols that are used by extraterrestrial entities.
+
+* [[DC|The Department of Commerce]] is responsible for promoting and facilitating business and trade under the IOHE umbrella.
+
+* [[BNR|The Bureau of Natural Resources]] manages and tracks the vast chemical and mineral resources which exist beyond the Earth's atmosphere.
+
+* [[DPW|The Department of Public Works]] organizes and supports efforts to improve human society. 
