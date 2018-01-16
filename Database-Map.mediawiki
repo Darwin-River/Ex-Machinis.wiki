@@ -1,0 +1,2 @@
+=Welcome to the Ex Machinis SQL Database Map=
+This is where we'll begin to map out the structure of the Alliance SQL database.
