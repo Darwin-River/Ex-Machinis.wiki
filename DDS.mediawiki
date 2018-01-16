@@ -1,0 +1,3 @@
+=The Department of Data and Statistics=
+
+The Department of Data and Statistics is responsible for maintaining and analyzing the extensive data sets which support the Alliance's mission. The data is maintained on a centralized SQL server. Right now the database is still in the very early stages of development. However, we have begun to map the growing [[Database Map|data structures]]. 
