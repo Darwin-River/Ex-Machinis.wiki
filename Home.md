@@ -7,5 +7,3 @@ The game uses augmented reality to project a parallel universe upon our own. In 
 Established in 1948, the [International Organization for Human Expansion](IOHE) was given the mandate to develop programs and technologies aimed at establishing self-sustaining human colonies elsewhere in the solar system.   
 
 This wiki is used to organize the project, which began in August 2017.
-
-Ex Machinis relies on a [custom email server](EmailServer) to handle communications between the players and their drones.  
