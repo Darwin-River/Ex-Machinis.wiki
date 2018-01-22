@@ -8,6 +8,8 @@ The IOHE is organized into multiple offices, directorates, and bureaus, which su
 
 * [[OPA|The Office of Public Affairs]] is responsible to communicating the IOHE's mission to the general population and recruiting enterprising individuals to participate in the Ex Machinis initiative.
 
+* [[DDA|The Department of Data and Statistics]] maintains the IOHE's extensive database, which is used to track the various components of the organizations sprawling operation.
+
 * [[DT|The Department of Technology]] oversees the development and use of technologies which enable the exploration, exploitation, and colonization of space.
 
 * [[OC|The Office of Communications]] manages the networks and protocols responsible for communicating with the IOHE-supported facilities and spacecraft scattered across the solar system.
