@@ -1,7 +1,7 @@
 * [[IOHE|The International Organization for Human Expansion]]
 ** [[OPA|Office of Public Affairs]]
 ** [[DDS|Department of Data and Statistics]]
-** [[DT|Department of Technology]]
+** [[DTI|Department of Technology and Innovation]]
 ** [[OC|Office of Communications]]
 ** [[BAA|Bureau of Autonomous Agents]]
 ** [[DC|Department of Commerce]]
