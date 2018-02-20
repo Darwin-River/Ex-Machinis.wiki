@@ -3,7 +3,7 @@
 ** [[DDS|Department of Data and Statistics]]
 ** [[DTI|Department of Technology and Innovation]]
 ** [[OC|Office of Communications]]
-** [[BAA|Bureau of Autonomous Agents]]
+** [[BA|Bureau of Automation]]
 ** [[DC|Department of Commerce]]
 ** [[BNR|Bureau of Natural Resources]]
 ** [[DPW|Department of Public Works]]
