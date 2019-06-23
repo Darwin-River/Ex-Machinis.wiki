@@ -452,72 +452,87 @@ The execute function applies a general algorithm, which uses the action tables, 
 * If no errors are detected the registered events will remain in place and the execute routine will end by placing the Action ID of the corresponding action on the stack. 
 
 # Chapter 6. The Observation Engine
-The Observation Engine
+
+## The Observation Engine
 The Observation Engine is an independent C++ application that continuously monitors the Events Table for events that have just occurred but have not yet been logged in the Observations Table.  When it finds such an event, it determines which drones will observe the event and when they will see it.  These projections are recorded in the Observations Table.  
 The Observation Engine takes the following steps when identifying and recording observations:
-The OE scans the Events Table for any events that occurred earlier than the current game time and have not yet been logged (i.e. the Logged field is false).
-The OE creates a new Observation Table entry for the acting and affected drones and sets the observation time to that of the event plus the distance in light minutes that the drone is away from the event.  For drones that are local to the event, the observation time is identical to the event time.
-If the event is observable (i.e. the Observable field is true), the OE creates Observation Tables for each local dones and sets the observation time to the event time.
-If the event is reportable (i.e. the Reportable Field is true), then the OE creates and Observations Table entry for the Central Database (Drone ID = 0) and sets the observation time to the event time plus the distance of the drone from the Earth in light minutes.
-Table: observations
+* The OE scans the Events Table for any events that occurred earlier than the current game time and have not yet been logged (i.e. the Logged field is false).
+* The OE creates a new Observation Table entry for the acting and affected drones and sets the observation time to that of the event plus the distance in light minutes that the drone is away from the event.  For drones that are local to the event, the observation time is identical to the event time.
+* If the event is observable (i.e. the Observable field is true), the OE creates Observation Tables for each local dones and sets the observation time to the event time.
+* If the event is reportable (i.e. the Reportable Field is true), then the OE creates and Observations Table entry for the Central Database (Drone ID = 0) and sets the observation time to the event time plus the distance of the drone from the Earth in light minutes.
+
+## Table: observations
 Since evidence of each in-game event travels between distant points at the speed of light, it may be hours before a drone on the other side of the solar system is aware that an event has occurred. The Observations Table tracks what each drone knows and when it learns it. The table directly links drones to the events they observe or experience using the following fields:
-id [INT(10)] - This is the ID of the current observation.
-drone [INT(5)] - This is the ID of the drone that observed the change.
-event [INT(10)] - This is the ID of the observed event.
-time [DATETIME] - This is the time at which the drone observed the state change.
-Chapter 7. Database Searches
+* id [INT(10)] - This is the ID of the current observation.
+* drone [INT(5)] - This is the ID of the drone that observed the change.
+* event [INT(10)] - This is the ID of the observed event.
+* time [DATETIME] - This is the time at which the drone observed the state change.
+
+# Chapter 7. Database Searches
 Each drone has access to an internal database, which contains information on events that directly affected the drone, were observed by the drone, or were reported to the Earth-bound central database and uploaded to the drone.  Therefore, a collection of words that can be used to query the onboard database will be a key part of the FORTH lexicon. 
 Drones can access the ingame database via predefined queries to individual or linked tables. The queries will serve to organize the data for player consumption as well as limit the information that the players have access to. Each query will be assigned a unique number that drone can use to access it.
-Performing a Query  
+
+## Performing a Query  
 Drones can evoke any one of the predefined ingame queries with the query command.  The query command pulls five values off the stack. These values are as follows:
-The unique ID assigned to the Ingame Query. 
-A pointer to a user-defined Selection Array, which provides the names and order of the query fields to provided by the query. 
-A pointer to a user-defined Filter Array, which contains a SQL WHERE statement.
-A pointer to a user-defined Results Array, which provides a location for the returned results. 
-A value to limit number of results to be returned from the query and placed in the Results Array.
-Ingame Queries
+* The unique ID assigned to the Ingame Query. 
+* A pointer to a user-defined Selection Array, which provides the names and order of the query fields to provided by the query. 
+* A pointer to a user-defined Filter Array, which contains a SQL WHERE statement.
+* A pointer to a user-defined Results Array, which provides a location for the returned results. 
+* A value to limit number of results to be returned from the query and placed in the Results Array.
+
+## Ingame Queries
 Three query tables are used to define the queries that are available to players through the FORTH interface.  These are static tables, which do not change as the result of gameplay.  However, the can be edited by the system administrator to change the type and scope of queries that are available to the players.
-Table: queries
+
+### Table: queries
 This table provides a name and description for each of the possible queries. It also contains a field to accept the SQL script for the query, which need only be generated once using the the parameters listed in the other two query tables.
-Id [INT(5)] - This is the table index.  This is the value that the FORTH query routine uses to identify the query.  Max 65,534 (FFFF).
-name  [VARCHAR(45)] - This is the name of the query.
-description [VARCHAR(255)] - This is brief description of the query.
-script  [VARCHAR(255)] - This is the SQL query script.  It is initially blank, but filled in with a C++ generated SQL script after the program parses the data contained in the table_joins and query_fields tables.
-Table: table_joins
+* Id [INT(5)] - This is the table index.  This is the value that the FORTH query routine uses to identify the query.  Max 65,534 (FFFF).
+* name  [VARCHAR(45)] - This is the name of the query.
+* description [VARCHAR(255)] - This is brief description of the query.
+* script  [VARCHAR(255)] - This is the SQL query script.  It is initially blank, but filled in with a C++ generated SQL script after the program parses the data contained in the table_joins and query_fields tables.
+
+### Table: table_joins
 This table defines that joins, if any, that are used for each query.
-Id [INT(5)] - This is the table index.  Max 65,534 (FFFF).
-query [INT(5)]- This is the ID of the query where this join is applied.
-left_table_name [VARCHAR(45)] - This is the name of the left table in the join.
-left_table_field [VARCHAR(45)] - This is the field that is used to join the left table to the right.
-right_table_name [VARCHAR(45)] - This is the name of the right table in the join.
-right_table_field [VARCHAR(45)] - THis is the field that is used to join the right table to the left.
-join_type [VARCHAR(45)] - This is the type of the join (ie. inner join, outer join, left outer join, or right outer join).
-Table: query_fields
+* Id [INT(5)] - This is the table index.  Max 65,534 (FFFF).
+* query [INT(5)]- This is the ID of the query where this join is applied.
+* left_table_name [VARCHAR(45)] - This is the name of the left table in the join.
+* left_table_field [VARCHAR(45)] - This is the field that is used to join the left table to the right.
+* right_table_name [VARCHAR(45)] - This is the name of the right table in the join.
+* right_table_field [VARCHAR(45)] - THis is the field that is used to join the right table to the left.
+* join_type [VARCHAR(45)] - This is the type of the join (ie. inner join, outer join, left outer join, or right outer join).
+
+### Table: query_fields
 This table names and defines the fields that can be filtered and/or returned from each query.  It also indicates if and how the field is sorted as a result of the query.  Finally, the table indicates the size of the outputted data in terms of bytes.  This information will be used to arrange the results in the Results Array.
-id [INT(5)] - This is the table index.
-query [INT(5)] - This is the ID of the query that this field is associated with.
-name [VARCHAR(45)] - This is the name assigned the the field (via AS) in the query.
-description [VARCHAR(255)]- This is a brief description of the field.
-source_table [VARCHAR(45)] - This is the name of the table from which the field is derived.
-source_field [VARCHAR(45)] - This is the name of the table field from which the query field is derived.
-sort_order [INT(1)] - This is the order and direction in which the field is sorted in the query.  A zero indicates that this field is not sorted.  A negative value indicates that the field is sorted in descending order while a positive value indicates that it is sorted in ascending order.  The absolute value gives order in which the field is sorted compared to other fields in the query.
-field_size [INT(3)] - This the size in bytes of the returned value.  It is used to position and size the output into the FORTH array.
-The Selection String
+* id [INT(5)] - This is the table index.
+* query [INT(5)] - This is the ID of the query that this field is associated with.
+* name [VARCHAR(45)] - This is the name assigned the the field (via AS) in the query.
+* description [VARCHAR(255)]- This is a brief description of the field.
+* source_table [VARCHAR(45)] - This is the name of the table from which the field is derived.
+* source_field [VARCHAR(45)] - This is the name of the table field from which the query field is derived.
+* sort_order [INT(1)] - This is the order and direction in which the field is sorted in the query.  A zero indicates that this field is not sorted.  A negative value indicates that the field is sorted in descending order while a positive value indicates that it is sorted in ascending order.  The absolute value gives order in which the field is sorted compared to other fields in the query.
+* field_size [INT(3)] - This the size in bytes of the returned value.  It is used to position and size the output into the FORTH array.
+
+## The Selection String
 The user-defined Selection String contains a comma-delimited list of query fields in the order they will be provided in the results table.  The names must be available in the designated query.  Furthermore, if any of the field names are enclosed in parentheses, they will be interpreted as grouped fields and used to create a GROUP clause in the resulting query.  If grouped fields are specified, all ungrouped fields will be interpreted as being the first entry of the grouped set.  This means that they will be explicitly listed as First(FieldName) in the SELECT,  WHERE, and ORDER fields of the resulting SQL query.  The display array will be ended by a period or when it exceeds 200 characters.  Errors in the syntax or listed field names will terminate the query and return an error.
-The Filter String
+
+## The Filter String
 The user-defined Filter Array contains a string which is treated as a SQL WHERE statement. An error will be generated if there is an error in syntax or any of the listed fields are not available in the query.  If any of the fields have been grouped using parentheses in the Select array, then the C++ code will expand all non-grouped fields in the Filter Array as First(FieldName) before plugging the filter into the WHERE statement of the SQL query.
-The Results Array
+
+## The Results Array
 The user-defined results array R(m, n) is an appropriate sized portion of the VM memory that can accept the formatted results of the query.  Each row (m) of the results array must be long enough to accept all the data returned from a single query entry.  For example, a query that returns a short integer (2 bytes), two long integers (8 bytes) and a 20 character string (20 bytes) must be 30 bytes in length (i.e. n = 0 to 29).  This value must then be multiplied by the number of anticipated results to obtain the total size of the array.  If the query is expected to return nine results, the total array must be 300 bytes long (30 x (9 +1) = 300).
-The Query Algorithm
+
+## The Query Algorithm
 The query command provides a general mechanism for players to design flexible and powerful queries within the FORTH programming environment.  As mentioned above, the query command pulls five values off the stack, which are used to define the query and its output.  Whenever the FORTH VM places a query command, the Game Engine must perform the following steps:
 Use the first value on the top of the stack to identify the specific ingame query that is being performed.
 If a SQL script hasn’t already been generated for the ingame query, use the the table_joinds and query_filters tables to construct the appropriate script and store it in the queries.query_script field for future use.
 Use place the name of the previously or recently-created ingame query to populate the FROM field of the user-defined query.
+
 Use the second item on the stack to pull the Selection String from the FORTH VM and parse this for the fields that will be used in the query.  This will involve confirming that each of the listed fields are available via the query, using parenthetical fields names to create grouped results, as necessary identifying ungrouped fields that will display results from the first entry in the grouped output.  This step will generate script for the SELECT and GROUP clauses of the SQL query.
+
 Use the third item on the stack to retrieve the Filter String from the drone’s VM.  If there are grouped fields in the user-defined query, make sure that Filter String specifies any non-grouped fields as First(FieldName).  Use the modified Filter String to generate the WHERE phrase in the user-defined query.
+
 Combine the SELECT, FROM, WHERE, and GROUP clauses into a SQL query call and capture the results in properly defined C++ arrays before parsing the results into the user-defined Results Array in the drones VM.  
 Use the fourth item on the stack to locate the Results Array in the VM and the fifth value on the stack to limit the number of returned results.
 
 
-Chapter 8. Implementation
+# Chapter 8. Implementation
 
