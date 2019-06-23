@@ -1,4 +1,4 @@
-# The all objects are defined by their orbits
+# All objects are defined by their orbits
 Every natural and manmade object in the game will be in orbit around the sun, a planet, or a moon.  Static objects are bodies that are locked in a fixed orbit, which does not change during the game.  Drones are dynamic objects, which can move from one orbit to the next. The Physics Engine routinely updates the cartesian coordinates of static and dynamic objects based on their orbital parameters.
 
 # Information travels at the speed of light
