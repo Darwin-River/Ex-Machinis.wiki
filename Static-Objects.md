@@ -17,7 +17,7 @@ All orbits in Ex Machinis are described using the same polar ecliptic coordinate
 Figure 1.  Depicts the orientation of the Ecliptic Coordinate System with respect to the Earth’s orbital plane.
 
 
-# Cartesian Representation
+## Cartesian Representation
 Although the orbits are typically expressed in the polar representation of the elliptic coordinate system,  they frequently need to be converted to a cartesian representation to compute distances between objects.  In the cartesian coordinate system, the xy plane corresponds with the Earth’s orbital plane and the positive z axis points towards the north ecliptic pole.  The positive x axis points towards the sun from the Earth when the Earth is at it’s vernal equinox.
 
 # Orbital Tables
