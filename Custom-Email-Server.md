@@ -1,1 +1,0 @@
-This page describes the custom email server that we'll be creating to support communications between players and drones.
