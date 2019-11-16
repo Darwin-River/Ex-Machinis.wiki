@@ -46,7 +46,16 @@ This table stores the parameters of all of all static objects.  These are called
 
 Figure 2. A diagram of the various parameters that go into describing an orbital plane.  The plane of reference parallels the Earth’s orbital plane with the reference direction paralleling the vector which points from the Earth to the sun during the vernal equinox.
 
+### Table: abundancies
+All manufacturing starts by harvesting raw materials from planets, moons, asteroids, and comets.  The types of resources that can be harvested depends on the specific object that the spacecraft is orbiting.  
 
+The abundancies table is used to record the availability of harvestable resources at different locations.  Whenever a harvest event occurs (events.event_type = 1), the Event Engine multiplies the events.new_quantity value by the abundancies.multiplier value for the first entry in the abundancies table with the same drone location and resource values as indicated by the event.  If a matching entry is not found in the table, events.new_quantity is set to zero, indicating that the resource cannot be harvested from that location.  In this manner, the abundancies table determines the efficiency with which a resource can be extracted from a location.
+
+The following fields are contained in the abundancies table:
+* id [INT(11)] - This is the ID of the abundanies table entry.
+* location [INT(5)] - This is the location to which the abundancies.multiplier applies.
+* resource [INT(5)] - This is the resource to which the abundancies.multiplier applies.
+* multiplier [INT(2)] - This is the amount that the harvested resource is multiplied by.
 
 # The Orbits of Planets and Moons
 We’ve created a table of orbital parameters for the planets, moons, and in-game satellites that will be used to initially populate the Objects table of the Central DB.  However, a much larger database of orbital data is available here.  We will eventually need to determine a way for importing this data into the Central DB.
