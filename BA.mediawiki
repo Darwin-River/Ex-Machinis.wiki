@@ -1,4 +1,0 @@
-=Bureau of Automation=
-The Bureau of Automation (BA) is responsible for developing and maintaining the ventureFORTH programming language which runs all drones in Ex Machinis.  This software is derived from the open source [https://github.com/howerj/libforth libforth C library], which was developed by Richard Howe.
-
-Check out the [[FORTH Dictionary|Dictionary of FORTH Words]] for available commands.
