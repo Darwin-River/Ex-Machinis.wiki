@@ -1,31 +1,27 @@
 Every physical action in Ex Machinis results from a drone executing a specific protocol. Protocols are procedures that a drone can perform provided they have the required resources, modules, and cargo space.  Most protocols consume and produce a certain amount of resources with the help of installed modules.  Protocols generally take a finite time to complete.  If any of the modules or reagents are missing or currently in use by another protocol, the protocol will not be begin. 
 
-# Executing a Protocol
-Each protocol has a unique ID and is invoked from FORTH by placing the process multiplier and protocol ID on the top of the stack and calling the execute function.  Many protocols also have additional parameters, which must be set using values on the stack.
+# Performing a Protocol
+Each protocol has a unique ID and is invoked from FORTH by placing the process multiplier and protocol ID on the top of the stack and calling the perform function.  Many protocols also have additional parameters, which must be set using values on the stack.
 
 # Process Multiplier
-The process multiplier is an integer, which indicates the number of consecutive times a particular protocol will be applied before stopping.  The multiplier will be applied to each of the resources that are consumed and produced by the protocol as well as the corresponding time intervals.  The only thing it will not affect are the number of modules that are required to perform the action.
+The process multiplier is an integer, which indicates the number of consecutive times a particular protocol will be applied before stopping.  The multiplier will be applied to each of the resources that are consumed and produced by the protocol as well as the corresponding time intervals.  The only thing it will not affect is the number of modules that are required to perform the action.  The process multiplier is an optional variable that is only pulled from the stack if the process modifier flag is true in the protocols table
 
 # Protocol ID
-Each protocol has a unique numeric ID, which is used to invoke the specific action via the execute function.  This number is identical to the Protocol ID in the protocols table, described below. The protocols table and other action tables are used by the execute routine to determine the costs and outcomes of each protocol.
+Each protocol has a unique numeric ID, which is used to invoke the specific action via the perform function.  This number is identical to the Protocol ID in the protocols table, described below. The protocols table and other action tables are used by the perform routine to determine the costs and outcomes of each protocol.
 
 # Protocol Parameters
-Protocols often require parameters to further define their operations. These parameters are pulled from the stack when the protocol is executed. The parameters are placed in a C++ array according to the order in which they were pulled from the stack. Sometimes the values in this array are modified by the Game Engine prior to use.  Other times they are not.  However, in most cases the array values are used in place of variable markers found in the action tables, which are described below.
+Protocols often require parameters to further define their operations. These parameters are pulled from the stack when the protocol is performed. The parameters are placed in a C++ array according to the order in which they were pulled from the stack. Sometimes the values in this array are modified by the Game Engine prior to use.  Other times they are not.  However, in most cases the array values are used in place of variable markers found in the action tables, which are described below.
 
 # Returned Value
-Every time the execute command is called, it returns a value to the stack, which indicates whether or not it succeeded in performing the action.  If the action was successfully initiated, it will place the Action ID (see below) on the stack.  If the drone was unable to initiate the action, it will return a negative value that indicates the source of the error.  The error codes are as follows: 
+Every time the perform command is called, it returns a value to the stack, which indicates whether or not it succeeded in performing the action.  If the action was successfully initiated, it will place the Action ID (see below) on the stack.  If the drone was unable to initiate the action, it will return a negative value that indicates the source of the error.  The error codes are as follows: 
 
 * -1: Unknown protocol
 * -2: Insufficient parameters
-* -3: Target drone out of range
-* -4: Insufficient resources
-* -5: Insufficient cargo capacity
-* -6: Insufficient credits
-* -7: Invalid destination
-* -8: Can’t install resource
+* -3: Invalid destination
+* -4: Can’t install resource
 
 # Aborted Actions
-Actions can be aborted by the Game Engine, the player, or another ingame event.  In most cases protocols are aborted by the drone before they ever begin because of insufficient resources or cargo space to hold incoming resources.  When aborted, any events that are associated with the action and occuring in the future will be deleted from the tEvents table, which is described below.
+Actions can be aborted by the Game Engine, the player, or another ingame event.  In many cases protocols are aborted by the drone before they ever begin because of insufficient resources or cargo space to hold incoming resources.  When aborted, any events that are associated with the action and occuring in the future will be deleted from the events table, which is described below.
 
 # Action Tables
 Ex Machinis uses multiple database tables to describe the various protocols that are available to drones, track their outcomes, and regulate how knowledge of these activities propagates outward from their source at the speed of light.  These tables can be divided into static tables, which do not change as the result of gameplay, and dynamic tables, which do change as the game progresses.
@@ -36,7 +32,7 @@ Whenever a field in one of the static tables contains a value less than zero, it
 The static action tables are used to describe full range of possible drone actions and their outcomes.  Static tables do not change during gameplay. 
 
 ### Table: protocols
-This table lists all of the executable protocols that are available in the game.  It’s a static table, which doesn’t change in the course of gameplay.  However it defines the actions that are available to drones and, when taken in conjunctions with the other static tables, proscribes how these actions affect the drone and their surroundings.  The protocols table contains the following fields:
+This table lists all of the executable protocols that are available in the game.  It’s a static table, which doesn’t change in the course of gameplay.  However it defines the actions that are available to drones and, when taken in conjunction with the other static tables, proscribes how these actions affect the drone and their surroundings.  The protocols table contains the following fields:
 * id [INT(5)] - Table index. Max 65,534 (FFFF).
 * name [VARCHAR(45)] - The name of the protocol.
 * parameters [INT(1)] - This is the number of parameters that should be pulled from the stack when running the protocol.
@@ -44,11 +40,14 @@ This table lists all of the executable protocols that are available in the game.
 * description [VARCHAR(256)] - A brief description of the protocol.
 * observable [BOOLEAN] - Indicates that the protocol creates an observable event.
 * reportable [BOOLEAN] - Indicates that the protocol creates an event that will be recorded in the Central Database and discoverable by other drones.
+* multiplier [BOOLEAN] - Indicates that the next value on the stack after the protocol number will be a process multiplier that can be used to perform iterative processes.
 
 ### Table: event_types
 This is a static table, which describes the different types of events that can arise from a protocol.
 * id [INT(2)] - Table index.
 * name [VARCHAR(45)] - A name for the event type.
+
+Some event types have an impact on how the Event Engine responds to an event.  For example, events.event_type = 1 indicates that the event is a harvest type event and the Event Engine will use the abundancies.multiplier value for the corresponding location and resource to modify the amount of resource that’s added to the cargo hold by the event.
 
 ### Table: resource_effects
 This is a static table, which is used to indicate how specific protocols affect the depletion or accumulation of resources in a drone’s hold and credits in a player’s bank account.
@@ -94,14 +93,17 @@ Every time a protocol is executed, an action entry is created to track the outco
 * aborted [BOOLEAN] - This is a boolean value which indicates that a particular action has been aborted.
 
 ### Table: events
-The dynamic events table is used to track what has and will happen in the game.  Most events represent either the beginning or end of a particular action and have specific effects on the drone and their environments.  In general, each resource_effects, market_effects, and location_effects entry will be converted to an event when the corresponding protocol is executed by the drone. The fields in the events table can be grouped according to whether they describe the event, the affected object, or the effect.
+The dynamic events table is used to track what has and will happen in the game.  Most events represent either the beginning or end of a particular action and have specific effects on the drone and their environments.  In general, each resource_effects, market_effects, and location_effects entry will be converted to an event when the corresponding protocol is performed by the drone.
+
+The fields in the events table can be grouped according to whether they describe the event, the affected object, or the effect.
 
 The fields which describe the event itself are:
 * id [INT(10)] - This is the ID of the current event.
-* event_type [INT(2)] - This is the type of event (see table).
+* event_type [INT(2)] - This is the type of event.
 * time (DATETIME) - This is the time at which the event occurs.
 * action [INT(10)] - This is the action that caused the event. 
 * logged [BOOLEAN] - This field is true if the Observation Engine has already logged the event as an observation.
+* outcome [INT(2)] - This field defaults to zero but is set to one if the event is successfully processed and a negative value if it produces an error.
 
 The fields, which describe the affected drone or object, are as follows.  These are the fields that are generally used to group event queries.
 * drone [INT(5)] - This is the drone that was affected by the event.
@@ -110,32 +112,23 @@ The fields, which describe the affected drone or object, are as follows.  These 
 * locked [BOOLEAN]  - This is true if the outcome applies to locked resources.
 
 The following fields describe the outcome of the event.  They are used to set new resource quantities, market prices, or drone locations.
-* new_quantity [INT(5)] - Depending on the event type, this is either the new quantity of a resource or the max or min quantity of market transaction. Note, that while the resource_effects table describes a change in quantity, the tEvents table provides the absolute quantity at the time of the event.
-* new_credits [INT(10)] - Depending on the event type, this either the current value of the player’s bank account or the max or min price of a transaction set by a market effects event.
+* new_quantity [INT(5)] - Depending on the unprocessed event type, this is either the change in quantity of a resource or the max or min quantity of market transaction. For processed events, this becomes the total quantity of the resource. 
+* new_credits [INT(10)] - Depending on the unprocessed event type, this either the change in  value of the player’s bank account or the max or min price of a transaction set by a market effects event.  For processed events, this becomes the total value of money in the player’s bank account.
 * new_location [INT(5)] - This is the new Orbit ID of a drone as set by an orbit effect.
 * new_transmission [INT(10)] - This is the ID of the transmission text addressed by the event.
+* new_cargo [INT(10)] - For unprocessed events, this field records the total positive or negative change in mass of the drone’s cargo at the time of the event.  This can be determined when the event is created by multiplying the quantity_effect by the resource mass.  When the event is processed this value is updated to represent the current mass of all the resources the drone’s cargo.
 
 ### Table: transmissions
 The dynamic transmissions table is an adjunct to the events table that is used to store the data contained in drone communications with the drone. 
-1. id [INT(10)] - Table index
-1. content [VARCHAR(256)] - The text being transmitted
+*id [INT(10)] - Table index
+* content [VARCHAR(256)] - The text being transmitted
 
-# The Execute Function
-The execute function applies a general algorithm, which uses the action tables, in conjunction with stack-supplied values to implement a broad range of in-game actions. It does so by implementing the following procedure whenever it is called: 
-* When the execute function is called, it pulls the first number from the stack and use that to look up the corresponding Protocol ID in the Protocols Table.  The function aborts the protocol and returns an error if the protocol is not available.
-* The execute function pulls the second value off the stack for use as a process multiplier. This determines how many times the process is performed in a row without stopping.  Many protocols have bulk modifiers, which reduce the amount of time it takes to perform repeating actions. 
-* Create a new tActions table entry for the executed protocol.  Set the Aborted field to false unless the action is aborted as the result of an error at some point during the following procedure.
-* Next, use the tProtocol table’s Parameter field to determine how many additional values need to be pulled from the stack and stored in a parameter array for future reference. Abort the protocol and return and error if there are not enough values on the stack.
-* Use the ProtocolID to determine whether a particular activity needs any special treatment.  For example, you may need to call a custom C++ routine to determine the travel time between two locations and correct the time parameter accordingly.  These routines will generally make situation-specific changes to some of the values stored in the parameter array.  They will be hard coded into the C++ execute routine.
-* When performing a multiplexed action, multiply all consumed and produced resources by the process multiplier.  Similarly multiply the time offsets for each of the events by the process multiplier and then by the bulk modifier to account for bulk process efficiencies.
-* Sequentially search for the Protocol ID in each of the effects tables. Apply variable parameters were indicated (fields with negative numbers), and check for error generating conditions. If the protocol detects an error, the drone will abort the script and return the appropriate error code.  If no errors are encountered, the routine will generate a corresponding tEvent table entry and continue to search for more protocol-related effects.  Here are the conditions that will generate an error:
-** The resource, drone, or static object does not exist in the game.
-** The local field is set to true but the affected drone is not local.
-** The affected ship contains insufficient resources of the indicated state to accommodate a depletion event.
-** There affected ship contains insufficient cargo space to accommodate the accumulation event.
-** The depletion event will violate the affected drone’s self imposed lower limit for the resource. This only applies to cases in which the acting and affected ships are different.
-** The accumulation event will violate the affected drone’s self imposed upper limit for the resource. This only applies to cases in which the acting and affected ships are different.
-** The Depletion Price for items being removed from the cargo bay of a non-allied ship is equal to or greater than the price the player has set on those items.
-** The Accumulation Price for items being added to the cargo bay of a non-allied ship is less than or equal to the the price the player has set for those items.
-* If an error has been detected in any of the above protocol-related parameters, the execute routine will end and return the appropriate error code.  It will also set the aborted field for the corresponding action to true and deletes all Events Table entries associated with that action.  
-* If no errors are detected the registered events will remain in place and the execute routine will end by placing the Action ID of the corresponding action on the stack. 
+# The Perform Function
+The perform function applies a general algorithm, which uses the action tables, in conjunction with stack-supplied values to implement a broad range of in-game actions. It does so by performing the following procedure whenever it is called: 
+1. When the perform function is called, it pulls the first number from the stack and uses that to look up the corresponding Protocol ID in the Protocols Table.  The function aborts the protocol and returns an error if the protocol is not available.
+2. The perform function pulls the second value off the stack for use as a process multiplier. This determines how many times the process is performed in a row without stopping.  Many protocols have bulk modifiers, which reduce the amount of time it takes to perform repetitive actions. 
+3. Create a new actions table entry for the executed protocol.  Set the aborted field to false unless the action is aborted as a result of an error at some point during the following procedure or later in the game.
+4. Next, use the protocol table’s parameter field to determine how many additional values need to be pulled from the stack and stored in a parameter array for future reference. Abort the protocol and return and error if there are not enough values on the stack.
+5. Use the ProtocolID to determine whether a particular activity needs any special treatment.  For example, you may need to call a custom C++ routine to determine the travel time between two locations and correct the time parameter accordingly.  These routines will generally make situation-specific changes to some of the values stored in the parameter array.  They will be hard coded into the C++ perform routine.
+6. When performing a multiplexed action, multiply all consumed and produced resources by the process multiplier.  Similarly multiply the time offsets for each of the events by the process multiplier and then by the bulk modifier to account for bulk process efficiencies.
+7. Sequentially search for the Protocol ID in each of the effects tables. Apply variable parameters where indicated (fields with negative numbers). Generate a corresponding event table entry for each effect.
