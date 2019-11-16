@@ -25,16 +25,15 @@ Outgoing emails, generally originating from in-game drones, will be pulled from 
 
 ## Game Engine
 The Game Engine is a server based application that runs constantly in the background to retrieve, process, and update game data in the Central Database.  GE activities include:
-Processing the compiled FORTH routines that are running in each of the drones.
-Resolving the in-game actions taken by each of the drones in response to their programs.
-Routinely updating the orbits of celestial data with information with data from a public registry.
+* Processing the compiled FORTH routines that are running in each of the drones.
+* Resolving the in-game actions taken by each of the drones in response to their programs.
+* Routinely updating the orbits of celestial data with information with data from a public registry.
 
 ## Physics Engine
 The Physics Engine is a small C++ application, which runs continuously in the background to compute and record the cartesian coordinates of orbiting bodies. 
 
-## Observation Engine
-The Observation Engine is a small C++ application, which runs continuously in the background to identify breaking events and determine which drones will become aware of these events.
+## Event Engine
+The Event Engine is a small C++ application, which runs continuously in the background to identify breaking events, check for errors, and determine which drones will become aware of these events.
 
-## Central Database
-The Central Database is a server-side database that holds all game-related data.
-The database facilitates communications between the Mail Handler, Game Engine, and other applications that are running on the server.  It is also a rich source of data for players and their drones.
+## Game Database
+The Game Database is a server-side database that holds all game-related data. The database facilitates communications between the Mail Handler, Game Engine, and other applications that are running on the server.  It is also a rich source of data for players and their drones.
