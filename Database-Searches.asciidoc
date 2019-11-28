@@ -41,19 +41,19 @@ The query command provides a general mechanism for players to query portions of 
 ## First Query Example
 One query, which will be available to players, reports the most recent events that were experienced by a drone.  This query will be defined with the following queries table entry:
 
-> id=1; name=”Recent Events”; parameters=1; script=”SELECT events.id, events.time FROM observations INNER JOIN events ON observations.event =events.id WHERE observations.drone=[drone_id] AND observations.time BETWEEN CURRENT_TIMESTAMP AND CURRNET_TIMESTAMP - INTERVAL [value_1] MINUTE ORDER BY events.time DESC;”
+ id=1; name=”Recent Events”; parameters=1; script=”SELECT events.id, events.time FROM observations INNER JOIN events ON observations.event =events.id WHERE observations.drone=[drone_id] AND observations.time BETWEEN CURRENT_TIMESTAMP AND CURRNET_TIMESTAMP - INTERVAL [value_1] MINUTE ORDER BY events.time DESC;”
 
 The player will evoke this query by sending something like the following instruction to his drone:
 
-> <run> 
->   variable results_array ( create a variable to accept the query result )
->   200 allot ( allocate 200 bytes of memory for use with the variable )
->   120 200 results_array 1 query ( retrieves all events up to two hours old )
->   results_array @ . ( prints the ID of the most recent event )
->   results_array 2 + @ . ( prints the date value of the most recent event )
->   results_array 4 + @ . ( prints the time value of the most recent event )
->   results_array 6 + @ . ( prints the ID of the second most recent event ) 
-> </run>
+ <run>
+  variable results_array ( create a variable to accept the query result )
+  200 allot ( allocate 200 bytes of memory for use with the variable )
+  120 200 results_array 1 query ( retrieves all events up to two hours old )
+  results_array @ . ( prints the ID of the most recent event )
+  results_array 2 + @ . ( prints the date value of the most recent event )
+  results_array 4 + @ . ( prints the time value of the most recent event )
+  results_array 6 + @ . ( prints the ID of the second most recent event )
+ </run>
 
 When the Game Engine process the query command it will use the first number on the stack (1) to look up the query that’s being invoked by the drone (queries.id = 1).  This will tell the Game Engine that it should pull one additional parameter-specific value from the stack (queries.parameters = 1).
 
@@ -63,22 +63,22 @@ Finally, the Game Engine will pull the one query-specific value from the stack (
 
 Having replaced the variables in the SQL script with real values, the Game Engine will execute the query via a C++ SQL database call.  It will then parse the returned values into the VM at the location that’s pointed to by the results_array.  Since, in this case, the returned results are integers, the Game Engine will record a series of 16 bit values in the VM.  It will do this until it reaches the end of the search results or the upper bound placed on the Results Array (results_array + 200).  The 16-bit values will be arrayed in memory this particular query as follows:
 
-> [First Event ID - 2] [First Date Value - 2] [First Time Value - 2] [Second Event ID - 2] [Second Date Value - 2] [Second Time Value - 2] …
+ [First Event ID - 2] [First Date Value - 2] [First Time Value - 2] [Second Event ID - 2] [Second Date Value - 2] [Second Time Value - 2] …
 
 In the above memory map, each value is accompanied by a number that indicates how many bytes it occupies.
 
 ## Second Query Example
 Another query would allow players to look up the ID of a specific orbital object.  This query would be defined in the queries table as follows:
 
-> id=2; name=”Get Object ID”; parameters=1; script=”SELECT objects.id FROM objects WHERE objects.name=”[string_1]” ”
+ id=2; name=”Get Object ID”; parameters=1; script=”SELECT objects.id FROM objects WHERE objects.name=”[string_1]” ”
 
 The player would likely invoke this query as follows:
 
-> <run>
->   : earth $“ Earth” ; ( create a named search string ) 
->   earth 2 results_array 2 query ( retrieves the object ID for Earth )
->   results_array @ . ( prints the ID of the most recent event )
-> </run>
+ <run>
+   : earth $“ Earth” ; ( create a named search string ) 
+   earth 2 results_array 2 query ( retrieves the object ID for Earth )
+   results_array @ . ( prints the ID of the most recent event )
+ </run>
 
 As with the other example, the Game Engine will begin by pulling values for the query ID, Results Array pointer, and Results Array size off the stack.  It will use the query ID to look up the query script in the queries table and determine whether it needs to grab additional values from the stack.  In this case, the queries table entry indicates that it needs to pull one query-specific parameter from the stack.  This will be the value placed on the stack by the FORTH word “earth”.
 
