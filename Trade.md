@@ -1,20 +1,28 @@
 In Ex Machinis, spacecraft can use scripted protocols to add or remove materials from the cargo hold of other spacecraft via the resource_effects table. Other than the obvious inventory and cargo hold constraints, there are no limits on how much material can be transferred between two spacecraft that are owned by the same player.  However, if a drone attempts to access the cargo hold of another player’s spacecraft, the interaction will be governed by market bids, which the targeted spacecraft places against specific resources that are added to or removed from its hold.
 
+# Placing Market Bids
 These market bids are placed and adjusted by protocols that reference the market_effects table, which is addressed in the Protocols Section of this manual. The market_effects table works by directing the Events Engine to generate buy and sell events that adjust the drone’s criteria for accepting cargo from or releasing cargo to another player’s drones.
 
 By using protocols that evoke the market_effects table, players can set the costs at which the drone will automatically purchase or sell a particular resource from or to another player. The market_effects table also sets limits on the amount of a resource that the drone will buy or sell.  
 
-Whenever a drone attempts to **remove** a resource from the hold of another player’s drone, the Event Engine will take the following actions:
-1. For the drone that is losing the materials, look for the most recent “sell” event that sets a price and quantity of the requested item.
-2. For the drone that is losing the materials, confirm that removing the requested resource from the cargo bay will not drop the resource amount below the minimal amount indicated by the sell event.
-3. For the drone that is receiving the materials, confirm that the owner has enough credits to cover the price of the requested materials as set by the sell event.
-4. Remove the materials from the cargo hold of the targeted drone and transfer enough credits between players to cover the purchase.
+# Acting on Market Bids
+One player's drone can act on the bids of another player's drone by adding or removing resources from the drones's cargo hold in accordance with existing buy or sell bids. Buy bids permit another player's drone to add a specific resource to the bidder's cargo hold in exchange for money. Similarly, sell bids allow another player's drone to remove resources from the cargo hold at a price that its set by the bid.  
 
-Whenever a drone attempts to **deposit** a resource into the hold of another player’s drone, the Event Engine will take the following actions:
-1. For the drone that is receiving the material, look for the most recent "buy" event that sets a price and quantity of the requested item.
-2. For the drone that is receiving the material, confirm that adding the requested resource to the cargo hold will not exceed the capacity of the cargo hold or exceed the upper limit placed on the drone by the buy event.
-3. For the drone receiving the resources, confirm that the owner of the drone has enough credits to cover the price of the received materials as set by the buy event. 
-4. Add materials to the cargo hold of the recipient drone and transfer enough credits to cover the transaction from one player to the next.
+A drone can only **add** a resource to the cargo hold of another player's drone if:
+1. The affected drone has placed a buy order for the resource. 
+2. The added resource doesn't exceed the amount of material permitted by the buy order or the cargo capacity.
+
+If materials are successfully added to the cargo hold, the Event Engine automatically creates two new concurrent events that are associated with the action:
+1. The first event deposits the correct amount of credits in the acting drone's bank. This amount is set based on the amount of material successfully added to the hold and the unit price set by the buy order.
+2. The second event removes the same amount of credits from the affected drone's  bank. It is possible for the number of credits to go negative.
+
+A drone can only **remove** a resource from the cargo hold of another players drone if:
+1. The affected drone has placed a sell order for that resource, and
+2. The depletion event doesn't drop the amount of resource in the affected drones cargo below zero or below the limit set in the sell order.
+
+If the materials are successfully removed from the cargo bay, the Event Engine automatically creates two new events associated with the action:
+1. The first event deposits the correct amount of credits in the affected drone's bank. This amount is set based on the amount of material removed from the hold and the unit price set by the buy order.
+2. The second event removes the same amount of credits from the depleting drone's  bank. It is possible for the number of credits to go negative.
 
 # Example 1
 
