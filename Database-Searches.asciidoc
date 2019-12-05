@@ -6,9 +6,10 @@ The drone’s internal database and the much larger Central Database are virtual
 ## Running a Query  
 Drones can evoke any one of the predefined ingame queries with the FORTH-based query command.  Depending on the specific query, the query command pulls three or more values from the stack as follows:
 The number of the query that the player is invoking
-1. A pointer to a Results Array that will receive the query results
-2. A value that indicates the size of the Results Array in bytes
-3. Any additional parameters that are required by the specific query
+ 
+. A pointer to a Results Array that will receive the query results
+. A value that indicates the size of the Results Array in bytes
+. Any additional parameters that are required by the specific query
 
 ## The Queries Table
 A single table is used to define the queries that are available to drones through the FORTH query interface.  This is a static table, which does not change as the result of gameplay.  However, the table can be edited by the system administrator to change the type and scope of queries that are available to the players. 
@@ -16,6 +17,7 @@ A single table is used to define the queries that are available to drones throug
 ### Table: queries
 The queries table provides a name and description for each of the possible drone-invoked queries. It also has a field that contains the SQL script for the query, which is written by the system administrator when the query is defined.
 id [INT(5)] - This is the table index.  This is the value that the FORTH query routine uses to identify the query.  Max 65,534 (FFFF).
+
 * name  [VARCHAR(45)] - This is the name of the query.
 * description [VARCHAR(255)] - This is a brief description of the query.
 * parameters [INT(1)] - This is the number of query-specific parameters that are pulled from the stack.
@@ -23,6 +25,7 @@ id [INT(5)] - This is the table index.  This is the value that the FORTH query r
 
 ## Query Variables
 When writing a script for the queries.script field, the system administrator will use SQL syntax to indicate how data will be selected, sorted, and reported back to the drone.  In addition to naming specific tables, fields, joins, and search terms in the query script, the system administrator can include variables, which will be replaced with player or Game Engine supplied values when the query is actually performed,  The variables that the system administrator will be able to use in the query script are as follows:
+
 * [value_1] will be replaced by the first query specific parameter that is pulled from the stack and rendered as a decimal integer. [value_2], [value_3], and [value_4] will do the same with the second, third, and fourth query-specific parameters that are pulled from the stack.
 * [string_1] will be replaced by the string that is pointed to by the first query-specific parameter on the stack.  The ASCII string will be pulled from the drone’s memory location pointed to by the user supplied address. [string_2], [string_3], and [string_4] will do the same for the second, third, and fourth user-supplied values found on the stack.
 * [drone_id] will be replaced by the integer ID of the drone that is performing the query.
@@ -30,13 +33,14 @@ When writing a script for the queries.script field, the system administrator wil
 
 ## The Query Algorithm
 The query command provides a general mechanism for players to query portions of the Game Database from within the FORTH programming environment.  As mentioned above, the query command pulls three or more values off the stack, which are used to define the query and its output.  Whenever the FORTH VM executes a query command, the Game Engine performs the following steps:
-1. The Game Engine begins by pulling the first value off of the stack and using it to look up the player-evoked query in the queries table via queries.id.  This entry will tell the Game Engine how many query-specific parameters to pull off the stack and what SQL script to run when executing the query.
-2. Next, the Game Engine retrieves the Results Array Pointer from the stack. This pointer tells the Game Engine where to report the query results.  
-3. The Game Engine will also pull a value off the stack that lists the maximum size of the Results Array in bytes. The Game Engine will not write to the Results Array beyond this point.
-4. The Game Engine will likely also retrieve query-specific values from the stack. The number of values that are pulled from the stack is specified in queries.parameters.  If there aren’t enough values on the stack to complete the query, the Game Engine will place a -1 on the stack and end the query routine.
-5. Once it has retrieved all the required parameters from the stack, the Game Engine replaces each of the variables in a copy of the queries.script string with the corresponding user and Game Engine supplied values as indicated in the preceding Query Variables section.
-6. The Game Engine executes the resulting SQL query.  If the query call produces an error, the Game Engine places -2 on the stack and ends the FORTH-invoked query routine.  Otherwise, it places a 1 on the stack and parses the query results into the VM, starting at the location indicated by the pointer it pulled from the stack in Step 2.
-7. When parsing the results, the Game Engine will step through each returned value and determine the data type (as defined by the specific SQL DB filed ).  Integers will be placed in memory as 16-bit values.  Text will be imported into the VM as strings equal in length to the size allocated for the text in the SQL database.  Times will be placed in memory as two 16-bit values.  The first value will count the number of days from 1 January 2000,  The second value will count the number of even seconds (every other second) since midnight. These data will be placed one after another in the VM until all the columns and rows have been processed or the Game Engine reaches the end of the Results Array as indicated by the value collected in step 3.
+
+. The Game Engine begins by pulling the first value off of the stack and using it to look up the player-evoked query in the queries table via queries.id.  This entry will tell the Game Engine how many query-specific parameters to pull off the stack and what SQL script to run when executing the query.
+. Next, the Game Engine retrieves the Results Array Pointer from the stack. This pointer tells the Game Engine where to report the query results.  
+. The Game Engine will also pull a value off the stack that lists the maximum size of the Results Array in bytes. The Game Engine will not write to the Results Array beyond this point.
+. The Game Engine will likely also retrieve query-specific values from the stack. The number of values that are pulled from the stack is specified in queries.parameters.  If there aren’t enough values on the stack to complete the query, the Game Engine will place a -1 on the stack and end the query routine.
+. Once it has retrieved all the required parameters from the stack, the Game Engine replaces each of the variables in a copy of the queries.script string with the corresponding user and Game Engine supplied values as indicated in the preceding Query Variables section.
+. The Game Engine executes the resulting SQL query.  If the query call produces an error, the Game Engine places -2 on the stack and ends the FORTH-invoked query routine.  Otherwise, it places a 1 on the stack and parses the query results into the VM, starting at the location indicated by the pointer it pulled from the stack in Step 2.
+. When parsing the results, the Game Engine will step through each returned value and determine the data type (as defined by the specific SQL DB filed ).  Integers will be placed in memory as 16-bit values.  Text will be imported into the VM as strings equal in length to the size allocated for the text in the SQL database.  Times will be placed in memory as two 16-bit values.  The first value will count the number of days from 1 January 2000,  The second value will count the number of even seconds (every other second) since midnight. These data will be placed one after another in the VM until all the columns and rows have been processed or the Game Engine reaches the end of the Results Array as indicated by the value collected in step 3.
 
 ## First Query Example
 One query, which will be available to players, reports the most recent events that were experienced by a drone.  This query will be defined with the following queries table entry:
