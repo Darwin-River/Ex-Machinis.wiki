@@ -7,4 +7,4 @@ The game uses augmented reality to project a parallel universe upon our own. In 
 This wiki is used to organize the project, which began in August 2017.
 
 ## Administrative Protocols
-
+* [Weekly Migration](https://github.com/Darwin-River/Ex-Machinis/wiki/Weekly-Migration)
