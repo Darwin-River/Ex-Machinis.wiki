@@ -1,12 +1,37 @@
-# Migration steps for GAME engine
+This page provides the procedure for migrating development server updates to the production server.
 
-## Backup everything on the production server
+## Step 1: Backup everything on the production server
 
-Before going forward, we MUST generate backups for both: DB and game files on the production server.
+Before going forward, we MUST generate backups for both the database and DB game engine files on the production server.
 
-Log into the exmachinis.com production server as the forth user.
 
-### Backup DB content
+### Backup the Game and Event Engines
+
+First, login as the forth user and stop the system from running with the following command:
+
+```
+stop_system.sh
+```
+
+Then, go to the user's home and backup whole platform folder:
+
+```
+cd $HOME
+cp -R game-engine game-engine.bk.YYMMDD
+```
+
+This way we will have a copy of the current game folders in case of a disaster.
+
+### Backup the website
+
+Go to the var directory on the production server as the root user and create a copy of the www directory:
+
+```
+cd var
+cp -R game-engine www.bk.YYMMDD
+```
+
+### Backup the database
 
 To backup DB at production server, execute the following commands at command line as forth/root user:
 
@@ -25,48 +50,14 @@ mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME password_resets > $PLAT_HOME/tmp/e
 mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME users > $PLAT_HOME/tmp/exmachinis_users_backup_YYMMDD.sql
 ```
 
-### Backup game files
 
-Stop the system running as forth user:
+## Step 2: Migrate the files to the development server
 
-```
-stop_system.sh
-```
+### Migrate the Game and Events Engines
 
-Go to user's home and backup whole platform folder:
+The best way to migrate the Game and Events Engines is just to copy whole content into the production server.
 
-```
-cd $HOME
-cp -R game-engine game-engine.bk.YYMMDD
-```
-
-This way we will have under **game-engine.bk.YYMMDD** a copy of the current game folders in case of disaster.
-
-## Website Migration
-All of the folders to be moved for the website side would be inside the /var/www folder: 
-- app
-- bootstrap
-- config
-- database
-- html
-- node_modules
-- resources
-- routes
-- storage
-- tests
-- vendor
-
-No need to move the files in the root folder.
-
-## Game and Events Engine migrations
-
-The best way (once backup is done) to update the Game and Events Engines is just to copy whole content into the production server.
-
-Copying the entire folder:  **/home/forth/game-engine** from the development server into the production server should work.
-
-Do the previous step with system stopped.
-
-Run sftp from **/home/forth** on the advolition.com server:
+To accomplish this, run sftp from **/home/forth** on the advolition.com server:
 
 ```
 [forth@advolition] # sftp forth@45.55.171.135    (SFTP session to Ex-Machinis)
@@ -77,9 +68,33 @@ sftp> put -R game-engine (-R recursive with overwrite, -r recursive without over
 sftp> exit
 ```
 
+After transferring the directory, you will need to review the domain configured under the following files and update it to the suitable value.
 
+**/home/forth/game-engine/conf/game-engine.conf**
 
-## DB model migration
+Here review that the parameter **AGENTS_EMAIL_DOMAIN** has the correct value
+
+**/home/forth/game-engine/bin/scripts/email**
+
+Ensure that all the files in this directory contain the correct domain configuration.
+
+### Migrate the website
+
+This can be accomplished by going to the var on the development server and transferring the www directory to the production server.
+
+The files should be transferred via sftp as the production server's root user:
+
+```
+[forth@advolition] # sftp root@45.55.171.135    (SFTP session to Ex-Machinis)
+forth@45.55.171.135's password:  xxxxxxxxxxxx 
+Connected to 45.55.171.135.
+
+sftp> cd var (go to the var directory on the production server)
+sftp> put -R www (-R recursive with overwrite, -r recursive without overwrite)
+sftp> exit
+```
+
+### Migrate the database
 
 (THIS SECTION STILL NEEDS WORK)
 
@@ -87,8 +102,6 @@ This section describes the changes required to migrate the existing tables at th
 
 - Create a fresh DB
 - Insert old users data into new DB
-
-### Creating a fresh DB using advolition.com backup
 
 At the advolition development server, grab only those DB tables that have changed since the last migration:
 
@@ -126,30 +139,3 @@ export DB_USER=root
 export DB_PASSWORD=c20e5596eee9bf8519074ad62f51b0eaa5a415e805efa4b9
 mysql -u $DB_USER -p$DB_PASSWORD exmachinis < advolition_data_YYMMDD.sql
 ```
-
-
-
-### Crontab adjustements
-
-Finally we will need to add a new crontab task added recently to run the events-engine or restart it when crashed, this step can be done as follows:
-
-```
-cd /tmp
-crontab -l > crontab_tasks.txt
-echo "*/1 * * * * sh -c '. /home/forth/.profile; /home/forth/game-engine/bin/scripts/start_events_engine.sh' >> /dev/null 2>&1" >> crontab_tasks.txt
-crontab < crontab_tasks.txt
-```
-
-
-### Configuration review
-
-We will need to review the domain configured under the following files and update it to the suitable value.
-
-**/home/forth/game-engine/conf/game-engine.conf**
-
-Here review that the parameter **AGENTS_EMAIL_DOMAIN** has the correct value
-
-**/home/forth/game-engine/bin/scripts/email**
-
-Review that all the files present at this directory contain the right domain configured
-
