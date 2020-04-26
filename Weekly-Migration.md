@@ -87,12 +87,14 @@ This can be accomplished by going to the var/www on the development server and t
 - config
 - database
 - html
-- node_modules
 - resources
 - routes
-- storage
 - tests
-- vendor
+- storage *
+- node_modules *
+- vendor *
+
+\* Take a long time to transfer.
 
 ```
 [forth@advolition] # sftp root@45.55.171.135    (SFTP session to Ex-Machinis)
