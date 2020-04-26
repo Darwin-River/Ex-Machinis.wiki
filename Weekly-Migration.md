@@ -80,9 +80,19 @@ Ensure that all the files in this directory contain the correct domain configura
 
 ### Migrate the website
 
-This can be accomplished by going to the var on the development server and transferring the www directory to the production server.
+This can be accomplished by going to the var/www on the development server and transferring the following var/www directories to the production server:
 
-The files should be transferred via sftp as the production server's root user:
+- app
+- bootstrap
+- config
+- database
+- html
+- node_modules
+- resources
+- routes
+- storage
+- tests
+- vendor
 
 ```
 [forth@advolition] # sftp root@45.55.171.135    (SFTP session to Ex-Machinis)
@@ -90,7 +100,8 @@ forth@45.55.171.135's password:  xxxxxxxxxxxx
 Connected to 45.55.171.135.
 
 sftp> cd var (go to the var directory on the production server)
-sftp> put -R www (-R recursive with overwrite, -r recursive without overwrite)
+sftp> put -R app (-R recursive with overwrite, -r recursive without overwrite)
+sftp> put -R bootstrap (etc...)
 sftp> exit
 ```
 
