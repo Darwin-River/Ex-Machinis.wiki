@@ -55,20 +55,28 @@ mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME users > $PLAT_HOME/tmp/exmachinis_
 
 ### Migrate the Game and Events Engines
 
-The best way to migrate the Game and Events Engines is just to copy whole content into the production server.
+The best way to migrate the Game and Events Engines is to only copy over those elements that you know have changed. This way, you minimize the risk of altering any of the server-specific parameters in the script and env files.
 
-To accomplish this, run sftp from **/home/forth** on the advolition.com server:
+Most likely, the two game engine binaries are the only ones that will need to be moved:
+
+**/home/forth/game-engine/bin/game-engine**
+**/home/forth/game-engine/bin/events-engine**
+
+To accomplish this, run sftp from **/home/forth/game-engine/bin** on the advolition.com server:
 
 ```
 [forth@advolition] # sftp forth@45.55.171.135    (SFTP session to Ex-Machinis)
 forth@45.55.171.135's password:  xxxxxxxxxxxx 
 Connected to 45.55.171.135.
 
-sftp> put -R game-engine (-R recursive with overwrite, -r recursive without overwrite)
+sftp> put game-engine
+sftp> put events-engine
 sftp> exit
 ```
 
-After transferring the directory, you will need to review the domain configured under the following files and update it to the suitable value.
+### Check server-specific parameters
+
+After transferring the directory, you may need to review the domain configured under the following files and update it to the suitable value. However, this will only need to be done if you altered any of these files during the migration:
 
 **/home/forth/game-engine/conf/game-engine.conf**
 
