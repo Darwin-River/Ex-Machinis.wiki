@@ -76,7 +76,11 @@ Here review that the parameter **AGENTS_EMAIL_DOMAIN** has the correct value
 
 **/home/forth/game-engine/bin/scripts/email**
 
-Ensure that all the files in this directory contain the correct domain configuration.
+Ensure that all the files in this directory contain the correct domain configuration.  Be sure to check out the following file, as it sets up a link to the server-specific email handler:
+
+**/home/forth/game-engine/bin/scripts/start_email_handler.sh**
+
+Also, confirm that the .env file references the correct server if there is a chance that this might have changed.
 
 ### Migrate the website
 
