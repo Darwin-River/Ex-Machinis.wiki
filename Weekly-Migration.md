@@ -119,6 +119,11 @@ sftp> put -R bootstrap (etc...)
 sftp> exit
 ```
 
+#### An alternate approach
+Fernando suggested the following process for updating the website:
+
+Copy everything except the .env file, the node_modules folder and the vendor folder from one side to the other (the last two are taken out just because they are heavy). Then, from the console in the root folder, run composer update (in case PHP packages were added) and npm update (in case there were Javascript changes), and then npm run prod to re-build the app.js.
+
 ### Migrate the database
 
 (THIS SECTION STILL NEEDS WORK)
