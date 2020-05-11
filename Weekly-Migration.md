@@ -156,17 +156,11 @@ sftp> put advolition_protocols_update.sql
 sftp> put advolition_queries_update.sql
 sftp> exit
 ```
-Import the new model into exmachinis server:
+Install the new DB content into exmachinis.com MySQL DB.  In this example, the structure and data from the protocols table is being added to the exmachinis DB.
 
 ```
 export DB_USER=root
 export DB_PASSWORD=[Insert Password]
-mysql -u $DB_USER -p$DB_PASSWORD < advolition_protocols_update.sql
-```
-Run the following command from the exmachinis server:
-
-```
-export DB_USER=root
-export DB_PASSWORD=c20e5596eee9bf8519074ad62f51b0eaa5a415e805efa4b9
-mysql -u $DB_USER -p$DB_PASSWORD exmachinis < advolition_data_YYMMDD.sql
+export DB_NAME=exmachinis
+mysql -u $DB_USER -p$DB_PASSWORD $DB_NAME < advolition_protocols_update.sql
 ```
