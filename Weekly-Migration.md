@@ -42,6 +42,7 @@ export DB_PASSWORD=[Insert password]
 mysqldump --no-data -u $DB_USER -p$DB_PASSWORD $DB_NAME > $PLAT_HOME/tmp/exmachinis_model_backup_YYMMDD.sql
 mysqldump --no-create-info -u $DB_USER -p$DB_PASSWORD $DB_NAME > $PLAT_HOME/tmp/exmachinis_data_backup_YYMMDD.sql
 
+mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME resources > $PLAT_HOME/tmp/exmachinis_resources_backup_YYMMDD.sql
 mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME agents > $PLAT_HOME/tmp/exmachinis_agents_backup_YYMMDD.sql
 mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME commands > $PLAT_HOME/tmp/exmachinis_commands_backup_YYMMDD.sql
 mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME companies > $PLAT_HOME/tmp/exmachinis_companies_backup_YYMMDD.sql
