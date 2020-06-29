@@ -154,7 +154,7 @@ sftp> put protocols_update.sql
 sftp> put resource_effects_update.sql
 sftp> exit
 ```
-Install the new DB content into exmachinis.com MySQL DB.  In this example, the structure and data from the protocols table is being added to the exmachinis DB.
+Install the new DB content into exmachinis.com MySQL DB.  Do this by logging into exmachinis.com as the **forth** user. Then go to **game-engine/tmp** and import the DB files into the **exmachinis** database.
 
 ```
 export DB_USER=root
