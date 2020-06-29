@@ -140,10 +140,8 @@ At the advolition development server, grab only those DB tables that have change
 export DB_USER=root
 export DB_PASSWORD=[Insert Password]
 export DB_NAME=exmachinis
-mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME protocols > advolition_protocols_update.sql
-
-mysqldump --no-data -u $DB_USER -p$DB_PASSWORD $DB_NAME > advolition_model_YYMMDD.sql
-mysqldump --no-create-info -u $DB_USER -p$DB_PASSWORD $DB_NAME > advolition_data_YYMMDD.sql
+mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME protocols > protocols_update.sql
+mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME resource_effects> resource_effects_update.sql
 ```
 
 Import the modified tables into exmachinis server:
@@ -152,8 +150,8 @@ Import the modified tables into exmachinis server:
 forth@45.55.171.135's password:  xxxxxxxxxxxx  (I can provide it if you do not have this)
 Connected to 45.55.171.135.
 sftp> cd game-engine/tmp
-sftp> put advolition_protocols_update.sql
-sftp> put advolition_queries_update.sql
+sftp> put protocols_update.sql
+sftp> put resource_effects_update.sql
 sftp> exit
 ```
 Install the new DB content into exmachinis.com MySQL DB.  In this example, the structure and data from the protocols table is being added to the exmachinis DB.
@@ -162,5 +160,6 @@ Install the new DB content into exmachinis.com MySQL DB.  In this example, the s
 export DB_USER=root
 export DB_PASSWORD=[Insert Password]
 export DB_NAME=exmachinis
-mysql -u $DB_USER -p$DB_PASSWORD $DB_NAME < advolition_protocols_update.sql
+mysql -u $DB_USER -p$DB_PASSWORD $DB_NAME < protocols_update.sql
+mysql -u $DB_USER -p$DB_PASSWORD $DB_NAME < protocols_update.sql
 ```
