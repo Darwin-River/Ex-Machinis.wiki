@@ -1,4 +1,4 @@
-# Welcome to the _Ex Machinis_ Game Design Manual!
+# Welcome to _Ex Machinis_!
 
 _Ex Machinis_ is an online multiplayer space simulation designed to expose players to programming and robotics. In the game, which takes place against the backdrop of the real-time solar system, players program remotely piloted spacecraft to mine, manufacture, and trade goods and services.
 
