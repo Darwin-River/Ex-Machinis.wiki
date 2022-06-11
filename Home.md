@@ -8,6 +8,7 @@ This wiki is used to organize the project, which began in August 2017.
 
 ## Core Documents
 * [Game Mechanics](https://github.com/Darwin-River/Ex-Machinis/wiki/Game_Mechanics)
+* [In-Game Economy](https://github.com/Darwin-River/Ex-Machinis/wiki/In-Game-Economy)
 
 ## Administrative Protocols
 * [Weekly Migration](https://github.com/Darwin-River/Ex-Machinis/wiki/Weekly-Migration)
