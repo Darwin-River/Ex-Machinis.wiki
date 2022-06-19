@@ -10,4 +10,5 @@
 * [The Event Engine](https://github.com/Darwin-River/Ex-Machinis/wiki/The-Event-Engine)
 * [Trade](https://github.com/Darwin-River/Ex-Machinis/wiki/Trade)
 * [Database Searches](https://github.com/Darwin-River/Ex-Machinis/wiki/Database-Searches)
+* [Built-in Queries](https://github.com/Darwin-River/Ex-Machinis/wiki/Queries)
 * [FORTH Dictionary](https://github.com/Darwin-River/Ex-Machinis/wiki/FORTH-Dictionary)
